@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Three.js Transparent Sphere</title>
+
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        background: transparent; /* FULL transparent page */
+    }
+
+    /* Absolute positioned container */
+   
+</style>
+</head>
+<body>
+
+<div id="three-container"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+    const container = document.getElementById("three-container");
+
+    // Scene
+    const scene = new THREE.Scene();
+
+    // Camera
+    const camera = new THREE.PerspectiveCamera(
+        75,
+        container.clientWidth / container.clientHeight,
+        0.1,
+        1000
+    );
+    camera.position.z = 3.5;
+
+    // Renderer with transparent alpha
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setClearColor(0x000000, 0); // transparent background
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(window.devicePixelRatio);
+    container.appendChild(renderer.domElement);
+
+    // Texture (double)
+    const loader = new THREE.TextureLoader();
+    const texture = loader.load(
+        "https://i.ibb.co/TBnddHj4/3d-background-5907x3938-8844.jpg",
+        (tex) => {
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(2, 2); // double image
+        }
+    );
+
+    // Sphere
+    const geometry = new THREE.SphereGeometry(1.4, 128, 128);
+
+    const material = new THREE.MeshStandardMaterial({
+        map: texture,
+        roughness: 0.4,
+        metalness: 0.2,
+    });
+
+    const sphere = new THREE.Mesh(geometry, material);
+    scene.add(sphere);
+
+    // Soft Light
+    const light = new THREE.PointLight(0xffffff, 1.4);
+    light.position.set(5, 5, 5);
+    scene.add(light);
+
+    const ambient = new THREE.AmbientLight(0xffffff, 0.4);
+    scene.add(ambient);
+
+    // Animate
+    function animate() {
+        requestAnimationFrame(animate);
+        sphere.rotation.y += 0.008;
+        sphere.rotation.x += 0.00;
+        renderer.render(scene, camera);
+    }
+
+    animate();
+</script>
+
+</body>
+</html>
